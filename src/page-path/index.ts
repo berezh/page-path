@@ -101,18 +101,23 @@ export class PagePath<TParams = { [key: string]: string | number }> {
   }
 
   private buildPathParam(params?: TParams): string {
-    let resultUrl = `${this.root}`;
+    const segments: (string | number)[] = [];
     if (params) {
       for (const pathKey of this.path) {
         const pathValue = params[pathKey];
         if (pathValue) {
-          resultUrl += `/${pathValue}`;
+          segments.push(pathValue);
         } else {
           break;
         }
       }
     }
-    return resultUrl;
+    return this.joinPath(segments);
+  }
+
+  private joinPath(segments: (string | number)[]): string {
+    const separator = segments.length && !this.root.endsWith("/") ? "/" : "";
+    return `${this.root}${separator}${segments.join("/")}`;
   }
 
   public isActive(path: string | Partial<TParams>): boolean;
@@ -139,13 +144,11 @@ export class PagePath<TParams = { [key: string]: string | number }> {
   }
 
   public get routerPath() {
-    const pathes = this.path.map(x => `:${x}`).join("/");
-    return `${this.root}${this.path.length ? "/" : ""}${pathes}`;
+    return this.joinPath(this.path.map(x => `:${x}`));
   }
 
   public get nextJsPath() {
-    const pathes = this.path.map(x => `[${x}]`).join("/");
-    return `${this.root}${this.path.length ? "/" : ""}${pathes}`;
+    return this.joinPath(this.path.map(x => `[${x}]`));
   }
 
   public get url() {
