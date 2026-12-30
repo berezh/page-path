@@ -27,6 +27,22 @@ describe("AppRoute", () => {
     expect(url).toBe("/");
   });
 
+  test("dynamic path at the root", () => {
+    const route = new PagePath("/", { path: ["path1"] });
+    expect(route.build({ path1: "demo" })).toBe("/demo");
+    expect(route.build({})).toBe("/");
+    expect(route.routerPath).toBe("/:path1");
+    expect(route.nextJsPath).toBe("/[path1]");
+  });
+
+  test("a trailing slash separates the root from the first path parameter", () => {
+    const route = new PagePath<BookPath>({ root: "/book/", path: ["name", "page"] });
+    expect(route.build()).toBe("/book/");
+    expect(route.build({ name: "alphabet", page: 7 })).toBe("/book/alphabet/7");
+    expect(route.routerPath).toBe("/book/:name/:page");
+    expect(route.nextJsPath).toBe("/book/[name]/[page]");
+  });
+
   test("book", () => {
     const route = new PagePath<BookPath>("/book/:name");
     expect(route.build({ name: "alfabet" })).toBe("/book/alfabet");
